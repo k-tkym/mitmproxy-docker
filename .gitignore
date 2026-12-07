@@ -6,3 +6,7 @@ mitmproxy_data/
 
 # Local configuration files
 .env
+
+# Exported flows and plaintext extraction output (may contain credentials or tokens)
+/flows
+/raw_flows/
