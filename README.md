@@ -94,6 +94,34 @@ http://mitm.it
 VPN 接続と証明書の設定が完了したら、`mitmweb`（`http://localhost:8081`）のダッシュボードに自動的にトラフィックが流れ込みます。
 スマホでアプリを操作すると、SSL/TLS で暗号化されていたはずの通信も含めて、リクエストとレスポンスがリアルタイムに平文で表示されます！
 
+### 保存済みフローの平文化
+
+mitmweb で保存したバイナリのフローファイルを、1通信につき1つの `.raw` ファイルへ展開できます。スクリプトは `raw_flows/` に `flow_001.raw` の形式で出力し、圧縮されたHTTPボディはデフォルトで展開します。
+
+```bash
+docker compose run --rm --no-deps \
+  -v "$PWD:/work" -w /work --entrypoint python3 mitmproxy \
+  scripts/extract_raw.py flows -o raw_flows
+```
+
+`flows` には、mitmweb からダウンロードしたファイルのパスを指定してください。既存ファイルを上書きしません。再抽出して置き換える場合は `--force` を追加します。
+
+圧縮状態を維持したい場合は、出力が可読であることより通信の元データを優先する `--raw-bodies` を指定してください。
+
+```bash
+docker compose run --rm --no-deps \
+  -v "$PWD:/work" -w /work --entrypoint python3 mitmproxy \
+  scripts/extract_raw.py flows -o raw_flows --raw-bodies
+```
+
+ローカル環境にも mitmproxy がインストール済みの場合は、コンテナを使わず直接実行できます。
+
+```bash
+python3 scripts/extract_raw.py flows -o raw_flows
+```
+
+> ⚠️ フローファイルと出力には Cookie、Authorization ヘッダー、個人情報などの機密データが含まれる可能性があります。リポジトリへコミットせず、安全に管理してください。既定の `flows` と `raw_flows/` は `.gitignore` の対象です。
+
 ---
 
 ## 🛑 終了方法
